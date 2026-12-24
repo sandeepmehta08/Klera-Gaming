@@ -1,9 +1,5 @@
 # Klera
 
-![Klera Banner](./public/takken.jpg)
-
-![Klera Preview](./public/pr.jpg)
-
 [![CI](https://github.com/sandeepmehta08/Klera-Gaming/actions/workflows/ci.yml/badge.svg)](https://github.com/sandeepmehta08/Klera-Gaming/actions/workflows/ci.yml)
 
 **Klera** is a retro-gaming wallet platform — buy coins, spend them to play classic arcade games (Tekken 3, Super Mario, Pac-Man, Sonic, Pong, Top Gear), and compete for real money. Think arcade cabinet meets wallet app.
