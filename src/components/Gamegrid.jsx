@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { auth, db } from "../firebase/firebaseConfig";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
-import { onAuthStateChanged } from "firebase/auth";
+import { db } from "../firebase/firebaseConfig";
+import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../context/ToastContext";
 
 const games = [
   { title: "Super Mario", image: "/mario.jpg", cost: 100 },
@@ -16,39 +17,19 @@ const games = [
 const GameOptions = () => {
   const [selectedGame, setSelectedGame] = useState(null);
   const [showModal, setShowModal] = useState(false);
-  const [userCoins, setUserCoins] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [user, setUser] = useState(null);
+  const { user, coins, walletLoading, refreshWallet } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-        fetchUserWallet(currentUser.uid);
-      }
-    });
-    return () => unsubscribe();
-  }, []);
-
-  const fetchUserWallet = async (uid) => {
-    try {
-      const userRef = doc(db, "user", uid);
-      const userSnap = await getDoc(userRef);
-      if (userSnap.exists()) {
-        setUserCoins(userSnap.data().coins || 0);
-      }
-    } catch (err) {
-      console.error("Error fetching wallet data:", err);
-      setError("Unable to fetch wallet data. Please try again.");
-    }
-  };
-
   const handlePlayGame = async () => {
-    if (!user || !selectedGame) return;
+    if (!user) {
+      showToast("Please log in to play.", "error");
+      navigate("/login");
+      return;
+    }
+    if (!selectedGame) return;
     setLoading(true);
-    setError("");
 
     try {
       const userRef = doc(db, "user", user.uid);
@@ -61,16 +42,16 @@ const GameOptions = () => {
           await updateDoc(userRef, {
             coins: currentCoins - selectedGame.cost,
           });
-          setUserCoins(currentCoins - selectedGame.cost);
+          await refreshWallet();
           navigate(`/games/${selectedGame.title.replace(/\s+/g, "").toLowerCase()}`);
         } else {
-          setError("Insufficient coins! Redirecting to the store...");
-          setTimeout(() => navigate("/store"), 1000);
+          showToast("Insufficient coins! Redirecting to the store...", "error");
+          setTimeout(() => navigate("/store"), 1200);
         }
       }
     } catch (err) {
       console.error("Error processing game play:", err);
-      setError("Failed to deduct coins. Please try again later.");
+      showToast("Failed to deduct coins. Please try again later.", "error");
     } finally {
       setLoading(false);
       handleCloseModal();
@@ -85,7 +66,6 @@ const GameOptions = () => {
   const handleCloseModal = () => {
     setShowModal(false);
     setSelectedGame(null);
-    setError("");
   };
 
   return (
@@ -99,21 +79,26 @@ const GameOptions = () => {
           Choose your favorite game and start the adventure!
         </p>
         <p className="mt-4 text-lg text-yellow-400">
-          Wallet Balance: <span className="font-bold">{userCoins} Coins</span>
+          Wallet Balance:{" "}
+          <span className="font-bold">
+            {user ? (walletLoading ? "…" : `${coins} Coins`) : "Log in to view"}
+          </span>
         </p>
       </div>
 
       {/* Game Cards */}
       <div className="container mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 px-6">
         {games.map((game) => (
-          <div
+          <button
             key={game.title}
-            className="relative border-white border rounded-2xl shadow-lg hover:scale-105 transition-transform cursor-pointer overflow-hidden group"
+            type="button"
+            className="relative border-white border rounded-2xl shadow-lg hover:scale-105 transition-transform cursor-pointer overflow-hidden group text-left focus:outline-none focus:ring-2 focus:ring-yellow-400"
             onClick={() => handleGameClick(game)}
           >
             <img
               src={game.image}
               alt={game.title}
+              loading="lazy"
               className="w-full h-80
                object-cover transition-opacity group-hover:opacity-70"
             />
@@ -121,7 +106,7 @@ const GameOptions = () => {
               <h3 className="text-lg font-semibold text-white">{game.title}</h3>
               <p className="text-yellow-400 text-sm">{game.cost} Coins</p>
             </div>
-          </div>
+          </button>
         ))}
       </div>
 
@@ -140,9 +125,7 @@ const GameOptions = () => {
               to play.
             </p>
 
-            {error && <p className="text-red-500 mb-4 text-center">{error}</p>}
-
-            {userCoins >= selectedGame.cost ? (
+            {user && coins >= selectedGame.cost ? (
               <button
                 onClick={handlePlayGame}
                 disabled={loading}
@@ -156,10 +139,10 @@ const GameOptions = () => {
               </button>
             ) : (
               <button
-                onClick={() => navigate("/store")}
+                onClick={() => navigate(user ? "/store" : "/login")}
                 className="w-full bg-yellow-500 hover:bg-yellow-600 text-black py-2 rounded-full font-semibold transition"
               >
-                Buy More Coins
+                {user ? "Buy More Coins" : "Log In to Play"}
               </button>
             )}
 

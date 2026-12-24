@@ -1,34 +1,24 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getAuth, signOut, onAuthStateChanged } from "firebase/auth";
+import { signOut } from "firebase/auth";
+import { auth } from "../firebase/firebaseConfig";
+import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../context/ToastContext";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false); // Firebase auth state
+  const { isLoggedIn } = useAuth();
   const navigate = useNavigate();
-  const auth = getAuth();
+  const { showToast } = useToast();
 
-  // Monitor Firebase auth state
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setIsLoggedIn(true);
-      } else {
-        setIsLoggedIn(false);
-      }
-    });
-    return () => unsubscribe(); // Cleanup listener on unmount
-  }, [auth]);
-
-  // Handle Logout
   const handleLogout = () => {
     signOut(auth)
       .then(() => {
-        setIsLoggedIn(false);
-        navigate("/"); // Redirect to home page
+        navigate("/");
       })
       .catch((error) => {
         console.error("Error during logout:", error.message);
+        showToast("Failed to log out. Please try again.", "error");
       });
   };
 
@@ -40,7 +30,7 @@ const Navbar = () => {
           <Link to="/">
             <img
               className="h-auto w-32 md:w-36 transition-transform transform hover:scale-105"
-              src="logo.png"
+              src="/logo.png"
               alt="Klera Logo"
             />
           </Link>
@@ -65,12 +55,12 @@ const Navbar = () => {
             </Link>
           </li>
           <li>
-            <a
-              href="#about"
+            <Link
+              to="/"
               className="hover:text-teal-400 transition duration-300 text-lg"
             >
               About
-            </a>
+            </Link>
           </li>
           {/* Conditional Rendering for Login/Logout */}
           <li>
@@ -96,6 +86,8 @@ const Navbar = () => {
         <button
           className="block md:hidden focus:outline-none"
           onClick={() => setIsOpen(!isOpen)}
+          aria-expanded={isOpen}
+          aria-label={isOpen ? "Close menu" : "Open menu"}
         >
           <div className="space-y-1">
             <div
@@ -141,13 +133,13 @@ const Navbar = () => {
             </Link>
           </li>
           <li>
-            <a
-              href="#about"
+            <Link
+              to="/"
               className="hover:text-teal-400 transition duration-300"
               onClick={() => setIsOpen(false)}
             >
               About
-            </a>
+            </Link>
           </li>
           <li>
             {isLoggedIn ? (
@@ -156,7 +148,7 @@ const Navbar = () => {
                   setIsOpen(false);
                   handleLogout();
                 }}
-                className="px-6 py-2 bg-[r#EAB308] text-white rounded-3xl hover:bg-red-600 transition duration-300"
+                className="px-6 py-2 bg-[#EAB308] text-black rounded-3xl hover:bg-red-600 transition duration-300"
               >
                 Logout
               </button>

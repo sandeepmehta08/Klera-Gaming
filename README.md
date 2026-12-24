@@ -6,9 +6,6 @@
 
 Welcome to **Klera**, a revolutionary platform where gaming meets financial innovation. Use your wallet to buy coins, sell them for money, and immerse yourself in exciting single-player and 1v1 games like Tekken 3 and Super Mario.
 
-## Live Website
-Explore the live experience: [Klera Website](https://klera.netlify.app/)
-
 ---
 
 ## Getting Started
@@ -28,12 +25,12 @@ Ensure you have the following installed:
 
 2. Clone the repository:
    ```bash
-   git clone https://github.com/AbhigyanRaj/Klera.git
+   git clone https://github.com/sandeepmehta08/Klera-Gaming.git
    ```
 
 3. Navigate into the project directory:
    ```bash
-   cd Klera
+   cd Klera-Gaming
    ```
 
 4. Install the required dependencies:
@@ -41,7 +38,12 @@ Ensure you have the following installed:
    npm install
    ```
 
-5. Start the development server:
+5. Set up environment variables: copy `.env.example` to `.env` and fill in your Firebase project credentials.
+   ```bash
+   cp .env.example .env
+   ```
+
+6. Start the development server:
    ```bash
    npm run dev
    ```
@@ -124,10 +126,9 @@ Klera/
 
 ## Contact
 For any questions or suggestions, feel free to reach out:
-- **Name:** Abhigyan
-- **Institute:** IIIT Delhi
-- **Email:** [abhigyan23018@iiitd.ac.in](mailto:abhigyan23018@iiitd.ac.in)
-- **Website:** [Klera](https://klera.netlify.app/)
+- **Name:** Sandeep Mehta
+- **Email:** [sandeepmehta2508@gmail.com](mailto:sandeepmehta2508@gmail.com)
+- **GitHub:** [sandeepmehta08](https://github.com/sandeepmehta08)
 
 ---
 

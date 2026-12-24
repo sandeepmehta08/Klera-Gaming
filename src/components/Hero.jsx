@@ -1,4 +1,4 @@
-import React, { PureComponent } from "react";
+import { PureComponent } from "react";
 
 export class Hero extends PureComponent {
   render() {
@@ -29,7 +29,7 @@ export class Hero extends PureComponent {
             {/* <span className="text-red-500">Minecraft</span> */}
           </h1>
           <p className="mt-4 text-gray-300 text-lg md:text-xl max-w-2xl">
-            We are Klera, a IIIT Delhi-based startup, bringing retro games back
+            We are Klera, bringing retro games back
             with a rewarding twist—You Play, You Win, You Earn real money!
           </p>
 

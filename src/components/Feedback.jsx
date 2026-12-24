@@ -1,7 +1,5 @@
-import React from "react";
-
 const FeedbackPage = () => {
-  const googleFormLink = "https://forms.gle/ikwfb9jmJjCTvaTU6"; // Replace with your Google Form link
+  const feedbackLink = "https://forms.gle/93XZqst1q8nm8gUe8";
 
   return (
     <div className="flex items-center justify-center bg-black text-white ">
@@ -10,8 +8,9 @@ const FeedbackPage = () => {
         {/* Left Side: Image */}
         <div className="w-full lg:w-1/2 relative">
           <img
-            src="/takken.jpg" // Replace with the actual path to 'long.png'
+            src="/takken.jpg"
             alt="Feedback Illustration"
+            loading="lazy"
             className="w-full h-full object-cover rounded-2xl"
           />
 
@@ -35,7 +34,7 @@ const FeedbackPage = () => {
 
           {/* Feedback Button */}
           <a
-            href={googleFormLink}
+            href={feedbackLink}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-semibold py-2 px-6 rounded-full shadow-md transition duration-300"

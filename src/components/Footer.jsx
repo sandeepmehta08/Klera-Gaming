@@ -1,64 +1,46 @@
-import React from "react";
-import { FaDiscord, FaVk, FaTelegram } from "react-icons/fa";
+import { FaGithub } from "react-icons/fa";
 
 const Footer = () => {
+  const year = new Date().getFullYear();
+
   return (
     <footer className="bg-black text-gray-400 py-8">
       {/* Top Section */}
-      <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center">
+      <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
         {/* Logo Image */}
         <div>
-          <img
-            src="/logo.png"
-            alt="Klera Logo"
-            className="h-32 w-auto" // Adjust height and auto width
-          />
+          <img src="/logo.png" alt="Klera Logo" className="h-32 w-auto" />
         </div>
 
         {/* Navigation Links */}
-        <div className="flex flex-wrap gap-6 mt-4 md:mt-0 text-sm">
-          <a href="#" className="hover:text-white transition">
-            Privacy Policy
-          </a>
-          <a href="#" className="hover:text-white transition">
-            User Agreement
-          </a>
-          <a href="#" className="hover:text-white transition">
-            Contacts
-          </a>
-          <a href="#" className="hover:text-white transition">
-            Rules
+        <div className="flex flex-wrap gap-6 text-sm">
+          <a
+            href="mailto:sandeepmehta2508@gmail.com"
+            className="hover:text-white transition"
+          >
+            Contact
           </a>
         </div>
 
         {/* Social Icons */}
-        <div className="flex gap-4 mt-4 md:mt-0">
+        <div className="flex gap-4">
           <a
-            href="#"
+            href="https://github.com/sandeepmehta08/Klera-Gaming"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Klera on GitHub"
             className="text-gray-400 hover:text-white transition text-2xl"
           >
-            <FaDiscord />
-          </a>
-          <a
-            href="#"
-            className="text-gray-400 hover:text-white transition text-2xl"
-          >
-            <FaVk />
-          </a>
-          <a
-            href="#"
-            className="text-gray-400 hover:text-white transition text-2xl"
-          >
-            <FaTelegram />
+            <FaGithub />
           </a>
         </div>
       </div>
 
       {/* Bottom Section */}
-      <div className="border-t border-gray-700 mt-3 md:-mt-6">
-        <div className="container mx-auto px-6 text-center text-sm mt-4">
+      <div className="border-t border-gray-700 mt-6 pt-4">
+        <div className="container mx-auto px-6 text-center text-sm">
           <p>
-             <span className=" text-[#EAB308]">&copy; Klera</span> 2020-2024. All
+            <span className="text-[#EAB308]">&copy; Klera</span> {year}. All
             rights reserved.
           </p>
         </div>

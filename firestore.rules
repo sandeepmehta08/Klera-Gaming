@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Deploy with: firebase deploy --only firestore:rules
+// Requires firebase-tools and `firebase login` under your own Firebase project.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /user/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      // Allow a user to create their own initial wallet document only.
+      allow create: if request.auth != null && request.auth.uid == userId;
+
+      // Block direct client writes to coins/balance so a user cannot
+      // edit their own wallet via devtools. Real money/coin changes
+      // should go through a Cloud Function using the Admin SDK instead.
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['coins', 'balance']);
+
+      allow delete: if false;
+    }
+  }
+}

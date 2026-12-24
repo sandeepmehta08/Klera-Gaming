@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { auth, googleProvider, db } from "../firebase/firebaseConfig";
-
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -8,72 +7,101 @@ import {
 } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "../context/ToastContext";
+import { validateEmail, validatePassword } from "../utils/validation";
 
 const LoginSignup = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
-  // Function to save user data to Firestore
   const saveUserData = async (user) => {
     const userRef = doc(db, "user", user.uid);
-    await setDoc(userRef, {
-      name: user.displayName || "Anonymous",
-      email: user.email,
-      coins: 100, // Default coins when registering
-    }, { merge: true });
+    await setDoc(
+      userRef,
+      {
+        name: user.displayName || "Anonymous",
+        email: user.email,
+        coins: 100,
+      },
+      { merge: true }
+    );
   };
 
-  // Handle Signup
-  const handleSignup = async () => {
+  const runAuthAction = async (fn) => {
+    setSubmitting(true);
     try {
+      await fn();
+      navigate("/");
+    } catch (error) {
+      console.error(error.message);
+      showToast(error.message, "error");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const validateCredentials = () => {
+    const emailError = validateEmail(email);
+    if (emailError) {
+      showToast(emailError, "error");
+      return false;
+    }
+    const passwordError = validatePassword(password);
+    if (passwordError) {
+      showToast(passwordError, "error");
+      return false;
+    }
+    return true;
+  };
+
+  const handleSignup = () => {
+    if (!validateCredentials()) return;
+    runAuthAction(async () => {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await saveUserData(userCredential.user);
-      alert("Signup successful!");
-      navigate("/");
-    } catch (error) {
-      console.error(error.message);
-      alert(error.message);
-    }
+      showToast("Signup successful!", "success");
+    });
   };
 
-  // Handle Login
-  const handleLogin = async () => {
-    try {
+  const handleLogin = () => {
+    if (!validateCredentials()) return;
+    runAuthAction(async () => {
       await signInWithEmailAndPassword(auth, email, password);
-      alert("Login successful!");
-      navigate("/");
-    } catch (error) {
-      console.error(error.message);
-      alert(error.message);
-    }
+      showToast("Login successful!", "success");
+    });
   };
 
-  // Handle Google Login
-  const handleGoogleLogin = async () => {
-    try {
+  const handleGoogleLogin = () => {
+    runAuthAction(async () => {
       const result = await signInWithPopup(auth, googleProvider);
       await saveUserData(result.user);
-      alert("Google Login successful!");
-      navigate("/");
-    } catch (error) {
-      console.error(error.message);
-      alert(error.message);
-    }
+      showToast("Google login successful!", "success");
+    });
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-900 text-white">
       <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
         <h2 className="text-2xl font-bold mb-6 text-center">Login / Signup</h2>
+        <label htmlFor="email" className="sr-only">
+          Email
+        </label>
         <input
+          id="email"
           type="email"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="w-full mb-4 p-2 rounded text-black"
         />
+        <label htmlFor="password" className="sr-only">
+          Password
+        </label>
         <input
+          id="password"
           type="password"
           placeholder="Password"
           value={password}
@@ -82,21 +110,24 @@ const LoginSignup = () => {
         />
         <button
           onClick={handleLogin}
-          className="w-full bg-blue-500 text-white py-2 rounded mb-4 hover:bg-blue-600"
+          disabled={submitting}
+          className="w-full bg-blue-500 text-white py-2 rounded mb-4 hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Login
+          {submitting ? "Please wait..." : "Login"}
         </button>
         <button
           onClick={handleSignup}
-          className="w-full bg-green-500 text-white py-2 rounded mb-4 hover:bg-green-600"
+          disabled={submitting}
+          className="w-full bg-green-500 text-white py-2 rounded mb-4 hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Signup
+          {submitting ? "Please wait..." : "Signup"}
         </button>
         <button
           onClick={handleGoogleLogin}
-          className="w-full bg-red-500 text-white py-2 rounded hover:bg-red-600"
+          disabled={submitting}
+          className="w-full bg-red-500 text-white py-2 rounded hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Sign in with Google
+          {submitting ? "Please wait..." : "Sign in with Google"}
         </button>
       </div>
     </div>
