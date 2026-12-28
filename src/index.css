@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-white text-ink font-sans text-[17px];
+  }
+
+  :focus-visible {
+    outline: 3px solid #ffce2e;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #0c1040;
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-page px-[clamp(16px,5vw,64px)];
+  }
+
+  .title {
+    @apply font-display text-[clamp(44px,5.1vw,67px)] leading-[0.85];
+  }
+
+  .pixel {
+    image-rendering: pixelated;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[56px] items-center justify-center px-7 font-bold transition-transform duration-100 motion-reduce:transition-none;
+  }
+
+  .btn-coin {
+    @apply btn bg-coin text-ink shadow-press hover:bg-[#ffd95c] active:translate-y-1;
+  }
+
+  .field {
+    @apply w-full rounded-none border-[3px] border-ink bg-white px-4 text-ink placeholder:text-[#5a6080];
+  }
+}
+
+/*
+ * Every page, and every section of the home page, is sized to fit one window.
+ * --view is the height left for content: normally between header and footer. Very small windows still scroll, so nothing is cut off.
+ */
+:root {
+  --view: calc(100svh - 148px);
+  --game: max(200px, calc(var(--view) - 300px));
+}
+
+.hero {
+  --view: calc(100svh - 102px);
+  min-height: var(--view);
+}
+
+.game-art {
+  height: clamp(52px, calc((var(--view) - 276px) / 3), 260px);
+}
+
+.hero-scene {
+  width: clamp(200px, calc((var(--view) - 330px) * 1.375), 100%);
+}
+
+.login-scene {
+  width: min(100%, calc((100svh - 270px) * 1.375));
+}
+
+@media (min-width: 640px) {
+  .game-art {
+    height: clamp(80px, calc((var(--view) - 248px) / 2), 320px);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --view: calc(100svh - 108px);
+    --game: max(220px, calc(var(--view) - 186px));
+  }
+
+  .hero {
+    --view: calc(100svh - 62px);
+  }
+
+  .hero-scene {
+    width: min(57%, calc((var(--view) - 24px) * 1.375));
+  }
+}

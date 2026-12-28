@@ -1,0 +1,44 @@
+rules_version = '2';
+
+// Paste into Firebase console > Firestore Database > Rules, then Publish.
+//
+// Each player can only read and change their own wallet, and only in the ways
+// the app does. Klera has no server, so a technical player could still give
+// themselves test coins. Before handling real money, move wallet changes to a
+// server and block client updates to coins and balance.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /user/{userId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isValidWallet(data) {
+        return data.keys().hasOnly(['name', 'email', 'coins', 'balance'])
+          && data.keys().hasAll(['name', 'email', 'coins', 'balance'])
+          && data.name is string && data.name.size() <= 200
+          && data.email is string && data.email.size() <= 320
+          && data.coins is int && data.coins >= 0
+          && data.balance is number && data.balance >= 0;
+      }
+
+      allow get: if isOwner();
+
+      // New players always start with the same wallet.
+      allow create: if isOwner()
+        && isValidWallet(request.resource.data)
+        && request.resource.data.email == request.auth.token.get('email', '')
+        && request.resource.data.coins == 100
+        && request.resource.data.balance == 1000;
+
+      // Only the numbers can change, and never below zero.
+      allow update: if isOwner()
+        && isValidWallet(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['coins', 'balance']);
+
+      // No listing of players, and no deleting.
+      allow list, delete: if false;
+    }
+  }
+}
