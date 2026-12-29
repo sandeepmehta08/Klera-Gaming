@@ -6,6 +6,8 @@
 
 **Live:** [klera-gaming.vercel.app](https://klera-gaming.vercel.app)
 
+**Campus launch:** a go-to-market stall brought in 350+ players, and 60% of them tried two or more games.
+
 ---
 
 ## Features
@@ -129,5 +131,5 @@ This is an actively evolving project. A few things worth knowing:
 ## Contact
 
 - **Name:** Sandeep Mehta
-- **Email:** [sandeepmehta2508@gmail.com](mailto:sandeepmehta2508@gmail.com)
+- **Email:** [sandeepmehta2508.connect@gmail.com](mailto:sandeepmehta2508.connect@gmail.com)
 - **GitHub:** [sandeepmehta08](https://github.com/sandeepmehta08)

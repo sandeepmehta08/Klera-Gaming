@@ -17,7 +17,7 @@ const Footer = () => (
         >
           Feedback
         </a>
-        <a href="mailto:sandeepmehta2508@gmail.com" className={linkClass}>
+        <a href="mailto:sandeepmehta2508.connect@gmail.com" className={linkClass}>
           Contact
         </a>
         <a
